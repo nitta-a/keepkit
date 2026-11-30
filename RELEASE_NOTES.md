@@ -1,5 +1,19 @@
 # Release notes
 
+## [0.28.25] - 2026-11-30
+
+### 日本語
+
+- 保存後パネルのコレクション作成欄を、最初は折りたたんで表示できるようにしました。
+- 独自の一覧行で、カードのスタイルを適用せずにキーボード移動を利用できます。
+- コレクション作成欄、絞り込み、管理画面の配置と文字のスタイルを調整しました。
+
+### English
+
+- Allow the collection creation form in the save panel to start collapsed.
+- Enable keyboard navigation for custom list rows without applying card styling.
+- Adjust layout and typography for collection creation, filters, and management.
+
 ## [0.28.24] - 2026-11-28
 
 ### 日本語

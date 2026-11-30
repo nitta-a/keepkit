@@ -71,7 +71,7 @@ test("host rows retain keyboard navigation without recording focus or removal as
   function ArticleRow({ item }: { item: KeepItem<Meta> }) {
     const { recordOpen } = useKeepItem(item);
     return (
-      <li data-keepkit="card">
+      <li data-keep-roving-item>
         {item.status === undefined || item.status === "available" ? (
           <a href={`#${item.id}`} onClick={() => void recordOpen()}>
             {item.meta.title}

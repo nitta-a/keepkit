@@ -493,7 +493,9 @@ function focusFilterFallback(scope: HTMLElement | null): void {
     return;
   }
 
-  const listCard = scope?.querySelector<HTMLElement>('[data-keepkit="card"][tabindex="0"]');
+  const listCard = scope?.querySelector<HTMLElement>(
+    ':is([data-keepkit="card"], [data-keep-roving-item])[tabindex="0"]',
+  );
   if (listCard) {
     listCard.focus();
     return;

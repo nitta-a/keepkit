@@ -2,7 +2,7 @@
 
 [日本語](#日本語) | [English](#english)
 
-Release: v0.28.24
+Release: v0.28.25
 
 ## 日本語
 
@@ -151,7 +151,7 @@ import { KeepArchiveUndo, KeepCollection, KeepProvider } from "@keepkit/ui";
 **行を差し替えたときの契約**（[実装例 / examples](#custom-row-examples)）：
 
 - 通常の一覧では、`renderItem` が `ul` の直接の子を返すため、`<li key={item.id}>` を用意します。組み込みの並べ替えが有効な場合に限り、外側の `li` とドラッグハンドルはKeepKitが描画するので、中身だけを返します。
-- 矢印キー・Home・Endで移動させるには、各行に1つ `data-keepkit="card"` を付け、ホスト部品から実DOMへ渡します。`tabIndex` は一覧が管理します。キー操作はカード自身にフォーカスがあるときだけ有効で、内部の入力欄からは移動しません。カード上の `aria-hidden="true"` または `data-roving-disabled="true"` は対象外です。
+- 矢印キー・Home・Endで移動させるには、各行の実DOM要素1つに `data-keep-roving-item` を付けます。カードのスタイルも必要な場合は従来の `data-keepkit="card"` も使えます。`tabIndex` は一覧が管理します。キー操作は行自身にフォーカスがあるときだけ有効で、内部の入力欄からは移動しません。行上の `aria-hidden="true"` または `data-roving-disabled="true"` は対象外です。
 - 標準カードへのフラグメントリンクも維持する場合は `id={'saved-item-' + encodeURIComponent(item.id)}` を指定します。このIDは矢印キー移動には不要です。
 - 状態表示や操作は自動では追加されません。`KeepItemStatusBadge` と `KeepItemCheckbox` は単体利用可、`KeepItemCard.Remove` と `KeepItemCard.Link` はカード内専用です。単体の `KeepButton` は保存と解除を切り替えるトグルです。状態バッジはリンクを無効化しないため、独自行では利用不能な項目をリンクにしないでください。
 - 標準の `KeepItemCard` でも開封記録は任意です（`href` と `trackOpen`）。独自リンクでは開いたときだけ `useKeepItem(item).recordOpen()` を呼びます。マウント・フォーカス・選択・解除では呼ばず、`trackOpen` と併用しません。
@@ -202,7 +202,7 @@ function RecoveryScreen() {
 
 `KeepUiProvider`、`KeepKitProvider`、`createKeepKit` の `icons` で、保存（`save`）、保存済み（`saved`）、解除（`remove`）、処理中（`loading`）、失敗（`error`）、コレクション（`collection`）、状態別バッジ（`status`）をまとめて指定できます。ボタンに指定したアイコンが優先され、指定のない状態は従来の表示に戻ります。保存済みトグルには解除操作のアイコンを優先します。アイコンは装飾用で、ラベルと読み上げ名は別に維持されます。
 
-標準パネルは `32rem` 以下で画面下端に表示されます。自分のDrawerやDialogを使う場合は [ホストパネルの例](#host-panel-example) のように `renderPanel` で `content` を一度だけ配置します。コレクション選択に加えて作成も必要なら `allowCreateCollection` を指定します。Escape・背景クリック・閉じる操作はすべて `requestClose()` に渡し、ホスト側で先にアンマウントしないでください。保存失敗時は開いたまま下書きを残します。ホストはフォーカスの制御と `triggerRef` への復帰を担当します。
+標準パネルは `32rem` 以下で画面下端に表示されます。自分のDrawerやDialogを使う場合は [ホストパネルの例](#host-panel-example) のように `renderPanel` で `content` を一度だけ配置します。コレクション作成には `allowCreateCollection` を指定し、最初は閉じる場合は `allowCreateCollection="collapsed"` を使います。Escape・背景クリック・閉じる操作はすべて `requestClose()` に渡し、ホスト側で先にアンマウントしないでください。保存失敗時は開いたまま下書きを残します。ホストはフォーカスの制御と `triggerRef` への復帰を担当します。
 
 自動保存を使い、ホスト側に「完了」を置く場合は `editorProps={{ showSaveButton: false }}` で通常の保存ボタンを非表示にできます。保存に失敗したときは再試行用の保存ボタンが表示されます。「完了」からは `requestClose()` を呼んで未保存の変更を確定してください。
 
@@ -417,14 +417,14 @@ Return a keyed `li` for the normal list. When built-in reordering is active, Kee
 )} />
 ```
 
-For a host-owned row, forward `data-keepkit="card"` to **one DOM element per row**. The list manages its `tabIndex`; arrows, Home and End move focus only when the card itself is focused, not from a nested input. `aria-hidden="true"` or `data-roving-disabled="true"` on the card excludes it. Neither badges nor open tracking are injected:
+For a host-owned row, forward `data-keep-roving-item` to **one DOM element per row**. Use `data-keepkit="card"` instead if the built-in card styling is desired. The list manages its `tabIndex`; arrows, Home and End move focus only when the row itself is focused, not from a nested input. `aria-hidden="true"` or `data-roving-disabled="true"` on the row excludes it. Neither badges nor open tracking are injected:
 
 ```tsx
 function ArticleRow({ item }: { item: KeepItem<ArticleMeta> }) {
   const { recordOpen } = useKeepItem(item);
   const available = item.status === undefined || item.status === "available";
   return (
-    <li data-keepkit="card" id={`saved-item-${encodeURIComponent(item.id)}`}>
+    <li data-keep-roving-item id={`saved-item-${encodeURIComponent(item.id)}`}>
       {available ? (
         <a href={item.meta.url} onClick={() => void recordOpen().catch(reportError)}>{item.meta.title}</a>
       ) : <span>{item.meta.title}</span>}
@@ -540,7 +540,7 @@ When using autosave with a host-owned Done button, set `editorProps={{ showSaveB
 />
 ```
 
-Only a successful save from this trigger opens the shell automatically. `allowCreateCollection` adds a creation form beside the editor and selects the new collection. The host owns positioning, initial focus, trapping and restoration. Route Escape, outside dismissal and Done through `requestClose()` rather than unmounting immediately: it waits for pending edits and returns `false` on failure, leaving the draft and error visible.
+Only a successful save from this trigger opens the shell automatically. `allowCreateCollection` adds a creation form beside the editor and selects the new collection; use `allowCreateCollection="collapsed"` to initially hide the form behind a disclosure. The host owns positioning, initial focus, trapping and restoration. Route Escape, outside dismissal and Done through `requestClose()` rather than unmounting immediately: it waits for pending edits and returns `false` on failure, leaving the draft and error visible.
 
 #### Custom editor example
 

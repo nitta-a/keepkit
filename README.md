@@ -2,7 +2,7 @@
 
 [日本語](#日本語) | [English](#english)
 
-Release: v0.28.24
+Release: v0.28.25
 
 ## 日本語
 
@@ -147,7 +147,7 @@ pnpm test:browser
 
 保存ボタンは保存状態の読み込み中と更新中は操作できません。
 
-`KeepSavePopover`の編集パネルは画面端に収まるよう配置されます。アイコンだけの保存ボタンにはローカライズした操作名とタイトルを読み上げ名として設定します。サイト共通の一覧入口の例は[UIガイド](./packages/keepkit-ui/README.md)を参照してください。
+`KeepSavePopover`の編集パネルは画面端に収まるよう配置されます。`allowCreateCollection="collapsed"` でコレクション作成欄を最初は閉じて表示できます。アイコンだけの保存ボタンにはローカライズした操作名とタイトルを読み上げ名として設定します。独自の一覧行では `data-keep-roving-item` でカードの見た目を付けずにキーボード移動を有効にできます。詳しくは[UIガイド](./packages/keepkit-ui/README.md)を参照してください。
 
 個別言語の辞書と軽量Providerを使う方法、および保存後の編集欄をホストの部品で描く `renderEditor` は[UIガイド](./packages/keepkit-ui/README.md)を参照してください。
 
@@ -159,7 +159,7 @@ pnpm test:browser
 
 Save buttons are disabled while saved state is loading or a mutation is in progress.
 
-`KeepSavePopover` positions its editor within the viewport. Icon-only save buttons use localized action labels and item titles for accessible names. See the [UI guide](./packages/keepkit-ui/README.md) for site-wide saved-item navigation.
+`KeepSavePopover` positions its editor within the viewport. Use `allowCreateCollection="collapsed"` to initially hide collection creation. Icon-only save buttons use localized action labels and item titles for accessible names. Custom list rows can use `data-keep-roving-item` for keyboard navigation without card styling. See the [UI guide](./packages/keepkit-ui/README.md) for details.
 
 The [UI guide](./packages/keepkit-ui/README.md) also shows lightweight providers with individual locale dictionaries and `renderEditor` for host-owned post-save controls.
 

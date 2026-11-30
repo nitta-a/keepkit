@@ -141,6 +141,25 @@ test("a failed host close reports false, keeps the draft visible, and allows ret
   expect(document.activeElement).toBe(trigger);
 });
 
+test("collapsed collection creation opens and selects the created collection", async () => {
+  const storage = new LocalStorageAdapter<Meta>({ key: "collapsed-create" });
+  render(
+    <KeepProvider storage={storage}>
+      <KeepSavePopover item={item} allowCreateCollection="collapsed" editorProps={{ debounceMs: 0 }} />
+    </KeepProvider>,
+  );
+  const { dialog } = await saveAndOpen();
+  const disclosure = dialog.querySelector("details");
+  expect(disclosure?.open).toBe(false);
+  fireEvent.click(within(dialog).getByText("Create collection", { selector: "summary" }));
+  expect(disclosure?.open).toBe(true);
+  fireEvent.change(within(dialog).getByRole("textbox", { name: "Create collection" }), {
+    target: { value: "Field Notes" },
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+  await waitFor(async () => expect((await storage.getAll())[0]?.collectionId).toBe("field-notes"));
+});
+
 test("creating a collection uses a sibling form and commits the selected ID with pending edits", async () => {
   const storage = new LocalStorageAdapter<Meta>({ key: "host-create" });
   render(

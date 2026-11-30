@@ -7,6 +7,8 @@ type RovingHandlers<TElement extends HTMLElement> = {
   onFocusCapture: (event: FocusEvent<HTMLElement>) => void;
 };
 
+const itemSelector = '[data-keepkit="card"], [data-keep-roving-item]';
+
 /** Keeps cards in a group reachable through one tab stop and arrow-key movement. */
 export function useRovingTabIndex<TElement extends HTMLElement>(): RovingHandlers<TElement> {
   const ref = useRef<TElement | null>(null);
@@ -14,7 +16,7 @@ export function useRovingTabIndex<TElement extends HTMLElement>(): RovingHandler
   const getItems = useCallback((): HTMLElement[] => {
     const root = ref.current;
     if (!root) return [];
-    return Array.from(root.querySelectorAll<HTMLElement>('[data-keepkit="card"]')).filter(
+    return Array.from(root.querySelectorAll<HTMLElement>(itemSelector)).filter(
       (item) => item.getAttribute("aria-hidden") !== "true" && item.getAttribute("data-roving-disabled") !== "true",
     );
   }, []);
@@ -42,7 +44,7 @@ export function useRovingTabIndex<TElement extends HTMLElement>(): RovingHandler
   const onFocusCapture = useCallback(
     (event: FocusEvent<HTMLElement>) => {
       if (!(event.target instanceof HTMLElement)) return;
-      const item = event.target.closest<HTMLElement>('[data-keepkit="card"]');
+      const item = event.target.closest<HTMLElement>(itemSelector);
       if (!item || !ref.current?.contains(item)) return;
       getItems().forEach((candidate) => {
         candidate.tabIndex = candidate === item ? 0 : -1;
@@ -56,7 +58,7 @@ export function useRovingTabIndex<TElement extends HTMLElement>(): RovingHandler
       if (event.defaultPrevented) return;
       const items = getItems();
       if (!(event.target instanceof HTMLElement)) return;
-      const current = event.target.closest<HTMLElement>('[data-keepkit="card"]');
+      const current = event.target.closest<HTMLElement>(itemSelector);
       if (!current || current !== event.target || !ref.current?.contains(current)) return;
       const currentIndex = items.indexOf(current);
       if (currentIndex < 0) return;

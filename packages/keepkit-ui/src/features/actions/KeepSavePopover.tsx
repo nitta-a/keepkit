@@ -56,8 +56,8 @@ export type KeepSavePopoverProps<TMeta = Record<string, unknown>> = Omit<HTMLAtt
   portalContainer?: HTMLElement | null;
   buttonProps?: Omit<KeepButtonProps<TMeta>, "item" | "asChild"> & { asChild?: false };
   editorProps?: Omit<KeepQuickEditorProps<TMeta>, "item" | "onClose">;
-  /** Show a sibling form for creating and selecting a new collection. */
-  allowCreateCollection?: boolean;
+  /** Show a sibling form; "collapsed" initially hides it behind a disclosure. */
+  allowCreateCollection?: boolean | "collapsed";
   /** Replace the open panel shell. The host owns its portal, focus, and dismissal events. */
   renderPanel?: (context: KeepSavePopoverPanelContext<TMeta>) => ReactNode;
   /** Replace the editor and collection creation controls while KeepKit retains their state. */
@@ -172,7 +172,7 @@ type KeepSavePopoverPanelProps<TMeta> = {
   dialogLabel: string;
   item: KeepItem<TMeta>;
   editorProps?: KeepSavePopoverProps<TMeta>["editorProps"];
-  allowCreateCollection?: boolean;
+  allowCreateCollection?: KeepSavePopoverProps<TMeta>["allowCreateCollection"];
   renderPanel?: KeepSavePopoverProps<TMeta>["renderPanel"];
   renderEditor?: KeepSavePopoverProps<TMeta>["renderEditor"];
   triggerRef: RefObject<HTMLElement | null>;
@@ -203,6 +203,7 @@ function KeepSavePopoverPanel<TMeta>({
   const activeRef = useRef(true);
   const creationFailed = useRef(false);
   const collections = useKeepCollections({ targetType: item.targetType });
+  const createCollectionLabel = useUiLabel("createCollection");
   const creation = useKeepCollectionCreate({
     onCreated: (id) => {
       setCreatedIds((ids) => [...ids, id]);
@@ -265,6 +266,15 @@ function KeepSavePopoverPanel<TMeta>({
     return promise;
   }, [flushDraft, onClose]);
 
+  const createForm = (
+    <KeepCollectionCreateForm
+      onCreated={(id) => {
+        setCreatedIds((ids) => [...ids, id]);
+        state.setCollectionId(id);
+      }}
+      onSubmitTask={trackCreation}
+    />
+  );
   const content = (
     <>
       {children}
@@ -305,13 +315,14 @@ function KeepSavePopoverPanel<TMeta>({
         />
       )}
       {!renderEditor && allowCreateCollection && editorViewProps.features?.collection !== false ? (
-        <KeepCollectionCreateForm
-          onCreated={(id) => {
-            setCreatedIds((ids) => [...ids, id]);
-            state.setCollectionId(id);
-          }}
-          onSubmitTask={trackCreation}
-        />
+        allowCreateCollection === "collapsed" ? (
+          <details data-keepkit="collection-create-disclosure">
+            <summary>{createCollectionLabel}</summary>
+            {createForm}
+          </details>
+        ) : (
+          createForm
+        )
       ) : null}
     </>
   );
