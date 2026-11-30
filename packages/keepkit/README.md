@@ -2,7 +2,7 @@
 
 [日本語](#日本語) | [English](#english)
 
-Release: v0.28.25
+Release: v0.28.26
 
 ## 日本語
 
@@ -85,7 +85,7 @@ hooksはProvider内のコンポーネントで呼び出します。
 
 ### 保存・同期・バックアップ
 
-`KeepButton` の既定の読み上げ名は保存状態にかかわらず一定で、状態は `aria-pressed` で伝えます。`savedAriaLabel` / `unsavedAriaLabel` や `getAriaLabel` による明示的な上書きも引き続き使えます。ボタンのエラー表示と render props の `error` は、そのボタンの操作失敗を示し、再操作時にクリアされます。
+`KeepButton` の既定の読み上げ名は保存状態にかかわらず一定で、状態は `aria-pressed` で伝えます。`savedAriaLabel` / `unsavedAriaLabel` や `getAriaLabel` による明示的な上書きも引き続き使えます。ボタンのエラー表示と render props の `error` は、そのボタンの操作失敗を示し、再操作時にクリアされます。操作の成功後には、ボタンがアンマウントされていても `onToggleSuccess` が呼ばれます。
 `undoable` を指定すると、ボタンによる保存解除を Provider の Undo に記録します。
 
 - `createBrowserStorageAdapter`はIndexedDB優先で、localStorageへフォールバックします。`scope`でユーザー／テナントを分離できます。
@@ -217,7 +217,7 @@ Changing storage or storage scope clears the previous `lastChange` and Undo stat
 
 ### Storage, sync, and backups
 
-The default accessible name of `KeepButton` stays constant while `aria-pressed` communicates its state. Explicit `savedAriaLabel`, `unsavedAriaLabel`, and `getAriaLabel` overrides remain available. A button's error state and render-prop `error` reflect its own failed action and clear on retry.
+The default accessible name of `KeepButton` stays constant while `aria-pressed` communicates its state. Explicit `savedAriaLabel`, `unsavedAriaLabel`, and `getAriaLabel` overrides remain available. A button's error state and render-prop `error` reflect its own failed action and clear on retry. `onToggleSuccess` runs after a successful action, even if the button has unmounted.
 Set `undoable` to record button removals in the provider's undo state.
 
 - `createBrowserStorageAdapter` prefers IndexedDB and falls back to localStorage. Use `scope` to isolate users and tenants.

@@ -27,6 +27,8 @@ type KeepButtonSharedProps<TMeta> = {
   getAriaLabel?: (state: KeepButtonState<TMeta>) => string;
   disabled?: boolean;
   onToggleError?: (error: unknown) => void;
+  /** Called after a successful toggle, even if the button has unmounted. */
+  onToggleSuccess?: () => void;
   /** Record removals for the provider's undo action. */
   undoable?: boolean;
   ref?: Ref<HTMLElement> | { readonly current: unknown };
@@ -69,6 +71,7 @@ export function KeepButton<TMeta = Record<string, unknown>>({
   getAriaLabel,
   asChild = false,
   onToggleError,
+  onToggleSuccess,
   undoable = false,
   onClick,
   disabled,
@@ -97,7 +100,9 @@ export function KeepButton<TMeta = Record<string, unknown>>({
     } catch (error) {
       setFailure({ id: item.id, error });
       onToggleError?.(error);
+      return;
     }
+    onToggleSuccess?.();
   }
 
   const content =

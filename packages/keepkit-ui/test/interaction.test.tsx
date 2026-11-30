@@ -1037,6 +1037,36 @@ test("adapts removal feedback to a toast action", async () => {
   );
 });
 
+test("save button emits undo feedback after its list row unmounts", async () => {
+  const original = { ...item, collectionId: "reading", tags: ["tag"] };
+  const storage = createStorage([original]);
+  const onFeedback = vi.fn();
+  render(
+    <KeepUiProvider<Meta> onFeedback={onFeedback}>
+      <KeepProvider<Meta> storage={storage}>
+        <KeepList<Meta>
+          renderItem={(entry) => (
+            <li key={entry.id}>
+              <KeepButton item={entry} />
+            </li>
+          )}
+        />
+      </KeepProvider>
+    </KeepUiProvider>,
+  );
+  const button = await screen.findByRole("button", { name: "Save: Interaction item" });
+  await waitFor(() => expect(button.getAttribute("aria-pressed")).toBe("true"));
+  fireEvent.click(button);
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Save: Interaction item" })).toBeNull());
+  await waitFor(() => expect(onFeedback).toHaveBeenCalledWith(expect.objectContaining({ type: "item-removed" })));
+  const event = onFeedback.mock.calls.find(([value]) => value.type === "item-removed")?.[0];
+  if (!event || !("undo" in event)) throw new Error("Missing undo");
+  await event.undo();
+  expect(await storage.getAll()).toEqual([original]);
+  expect(await screen.findByRole("button", { name: "Save: Interaction item" })).toBeDefined();
+  expect(onFeedback.mock.calls.filter(([value]) => value.type === "item-removed")).toHaveLength(1);
+});
+
 test("save button toast restores the original item and collection memberships", async () => {
   const original = { ...item, collectionId: "reading", savedAt: 123, updatedAt: 456, order: 3, tags: ["tag"] };
   const storage = createStorage([original]);

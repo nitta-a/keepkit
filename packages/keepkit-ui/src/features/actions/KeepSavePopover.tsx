@@ -268,6 +268,7 @@ function KeepSavePopoverPanel<TMeta>({
 
   const createForm = (
     <KeepCollectionCreateForm
+      hideLabel={allowCreateCollection === "collapsed"}
       onCreated={(id) => {
         setCreatedIds((ids) => [...ids, id]);
         state.setCollectionId(id);
@@ -316,7 +317,12 @@ function KeepSavePopoverPanel<TMeta>({
       )}
       {!renderEditor && allowCreateCollection && editorViewProps.features?.collection !== false ? (
         allowCreateCollection === "collapsed" ? (
-          <details data-keepkit="collection-create-disclosure">
+          <details
+            data-keepkit="collection-create-disclosure"
+            onToggle={(event) => {
+              if (event.currentTarget.open) event.currentTarget.querySelector("input")?.focus();
+            }}
+          >
             <summary>{createCollectionLabel}</summary>
             {createForm}
           </details>
@@ -389,6 +395,7 @@ function DefaultSavePanel<TMeta>({
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
+      if (panelRef.current?.contains(document.activeElement)) return;
       panelRef.current
         ?.querySelector<HTMLElement>(
           '[data-keepkit="quick-editor"] :is(textarea, input, select, button), [data-keepkit="custom-save-editor"] :is(textarea, input, select, button)',

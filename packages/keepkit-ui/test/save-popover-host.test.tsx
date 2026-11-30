@@ -153,7 +153,10 @@ test("collapsed collection creation opens and selects the created collection", a
   expect(disclosure?.open).toBe(false);
   fireEvent.click(within(dialog).getByText("Create collection", { selector: "summary" }));
   expect(disclosure?.open).toBe(true);
-  fireEvent.change(within(dialog).getByRole("textbox", { name: "Create collection" }), {
+  const input = within(dialog).getByRole("textbox", { name: "Create collection" });
+  await waitFor(() => expect(document.activeElement).toBe(input));
+  expect(within(dialog).queryByText("Create collection", { selector: "label" })).toBeNull();
+  fireEvent.change(input, {
     target: { value: "Field Notes" },
   });
   fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));

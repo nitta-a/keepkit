@@ -3,10 +3,9 @@
 import {
   KeepButton as CoreKeepButton,
   type KeepButtonProps as CoreKeepButtonProps,
-  type KeepButtonState,
   useKeepStore,
 } from "@keepkit/core/react";
-import { type MouseEvent, type Ref, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type MouseEvent, type Ref, useState } from "react";
 import { renderKeepIcon } from "../../foundation/icon";
 import type { KeepButtonIcons, KeepButtonLabels } from "../../foundation/shared";
 import { UndoUnavailableError } from "../../foundation/shared";
@@ -34,35 +33,26 @@ export function KeepButton<TMeta = Record<string, unknown>>({
   iconClassName,
   onClick,
   onToggleError,
+  onToggleSuccess,
   ...props
 }: KeepButtonProps<TMeta>) {
   const [failedItem, setFailedItem] = useState<string | null>(null);
   const { store } = useKeepStore<TMeta>();
-  const undo = useSyncExternalStore(
-    store.subscribe,
-    () => store.getSnapshot().undo,
-    () => store.getSnapshot().undo,
-  );
   const view = useKeepButton<TMeta>({ item: props.item, labels, icons }, failedItem === props.item.id);
   const showSaveLabel = useUiLabelVisibility("save");
   const showSavedLabel = useUiLabelVisibility("saved");
   const showLoadingLabel = useUiLabelVisibility("loading");
   const showErrorLabel = useUiLabelVisibility("error");
-  const pendingToggle = useRef<{ wasSaved: boolean; item: KeepButtonState<TMeta>["item"]; undo: typeof undo } | null>(
-    null,
-  );
-  useEffect(() => {
-    const pending = pendingToggle.current;
-    if (!pending || view.buttonState.isMutating || pending.wasSaved === view.buttonState.isSaved) return;
-    if (pending.wasSaved && undo === pending.undo) return;
-    pendingToggle.current = null;
-    if (view.buttonState.isSaved && view.buttonState.item) {
-      view.emitFeedback({ type: "item-saved", item: view.buttonState.item, message: view.labels.savedMessage });
+  const emitToggleFeedback = () => {
+    const snapshot = store.getSnapshot();
+    const savedItem = snapshot.items.find((item) => item.id === props.item.id);
+    if (!view.buttonState.isSaved && savedItem) {
+      view.emitFeedback({ type: "item-saved", item: savedItem, message: view.labels.savedMessage });
       return;
     }
-    if (!pending.item) return;
-    const removedItem = pending.item;
-    const currentUndo = store.getSnapshot().undo;
+    if (!view.buttonState.isSaved || savedItem || !view.buttonState.item) return;
+    const removedItem = view.buttonState.item;
+    const currentUndo = snapshot.undo;
     const undoState = currentUndo?.ids.includes(removedItem.id) ? currentUndo : undefined;
     view.emitFeedback({
       type: "item-removed",
@@ -87,7 +77,7 @@ export function KeepButton<TMeta = Record<string, unknown>>({
         });
       },
     });
-  }, [view, store, undo]);
+  };
   const icon = props.children === undefined && !props.asChild ? renderKeepIcon(view.icon, iconClassName) : null;
   const visible = showLabel && !iconOnly;
   const savedLabel = visible && showSavedLabel ? (labels?.saved ?? props.savedLabel ?? view.labels.saved) : null;
@@ -105,17 +95,15 @@ export function KeepButton<TMeta = Record<string, unknown>>({
       onClick?.(event as MouseEvent<HTMLButtonElement> & MouseEvent<HTMLElement>);
       if (!event.defaultPrevented) {
         setFailedItem(null);
-        pendingToggle.current = {
-          wasSaved: view.buttonState.isSaved,
-          item: view.buttonState.item,
-          undo: store.getSnapshot().undo,
-        };
       }
     },
     onToggleError: (error: unknown) => {
       setFailedItem(props.item.id);
-      pendingToggle.current = null;
       onToggleError?.(error);
+    },
+    onToggleSuccess: () => {
+      emitToggleFeedback();
+      onToggleSuccess?.();
     },
     "data-keepkit": "button",
     "data-keep-action": "toggle-save",

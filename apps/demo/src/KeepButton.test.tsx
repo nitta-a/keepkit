@@ -1,7 +1,7 @@
 import type { StorageAdapter } from "@keepkit/core/core";
 import { KeepButton, KeepProvider, useKeepContext, useKeepShortcut } from "@keepkit/core/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 const item = {
   id: "render-props-item",
@@ -50,6 +50,7 @@ test("supports render props and asChild while toggling", async () => {
 
 test("shows only the clicked button's failure and clears it on retry", async () => {
   const storage = createStorage();
+  const onToggleSuccess = vi.fn();
   const originalSet = storage.set;
   let fail = true;
   storage.set = async (next) => {
@@ -59,7 +60,7 @@ test("shows only the clicked button's failure and clears it on retry", async () 
   const other = { ...item, id: "other" };
   render(
     <KeepProvider storage={storage}>
-      <KeepButton item={item} aria-label="First" />
+      <KeepButton item={item} aria-label="First" onToggleSuccess={onToggleSuccess} />
       <KeepButton item={other} aria-label="Second" />
     </KeepProvider>,
   );
@@ -68,6 +69,7 @@ test("shows only the clicked button's failure and clears it on retry", async () 
   await waitFor(() => expect(first).toBeEnabled());
   fireEvent.click(first);
   await waitFor(() => expect(first).toHaveAttribute("data-state", "error"));
+  expect(onToggleSuccess).not.toHaveBeenCalled();
   expect(second).toHaveAttribute("data-state", "unsaved");
   fail = false;
   fireEvent.click(second);
@@ -75,6 +77,7 @@ test("shows only the clicked button's failure and clears it on retry", async () 
   expect(first).toHaveAttribute("data-state", "error");
   fireEvent.click(first);
   await waitFor(() => expect(first).toHaveAttribute("data-state", "saved"));
+  await waitFor(() => expect(onToggleSuccess).toHaveBeenCalledOnce());
 });
 
 test("revalidation failures do not mark save buttons as failed", async () => {

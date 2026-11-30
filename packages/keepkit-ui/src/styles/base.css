@@ -110,7 +110,7 @@
 
 :where(.keep-theme, [data-keep-theme])
   :is([data-keepkit], [data-keepkit] *)
-  :is(button, a, input, select, textarea):focus-visible,
+  :is(button, a, input, select, textarea, summary):focus-visible,
 :where(.keep-theme, [data-keep-theme]) :is(button, a, input, select, textarea)[data-keepkit]:focus-visible {
   outline: 2px solid var(--keep-ring);
   outline-offset: 2px;

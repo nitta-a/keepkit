@@ -1,5 +1,19 @@
 # Release notes
 
+## [0.28.26] - 2026-11-30
+
+### 日本語
+
+- 保存解除でボタンがアンマウントされた場合も通知と Undo を利用できるようにしました。
+- コレクション作成欄の配置を共通化し、折りたたみ見出しと入力時のフォーカスを改善しました。
+- Core の `KeepButton` に操作完了後の `onToggleSuccess` を追加しました。
+
+### English
+
+- Preserve removal feedback and Undo when the save button unmounts.
+- Share collection creation layout and improve the collapsed disclosure and input focus.
+- Add `onToggleSuccess` to the core `KeepButton` for successful actions.
+
 ## [0.28.25] - 2026-11-30
 
 ### 日本語

@@ -27,12 +27,13 @@ export function KeepCollectionCreateForm({
   onCreated,
   onError,
   onSubmitTask,
+  hideLabel = false,
   label,
   submitLabel,
   placeholder,
   id: externalId,
   ...inputProps
-}: KeepCollectionCreateProps & { onSubmitTask?: (creation: Promise<boolean>) => void }) {
+}: KeepCollectionCreateProps & { onSubmitTask?: (creation: Promise<boolean>) => void; hideLabel?: boolean }) {
   const [name, setName] = useState("");
   const { create, error, isSubmitting, clearError } = useKeepCollectionCreate({
     onCreated: (id) => {
@@ -45,7 +46,7 @@ export function KeepCollectionCreateForm({
   const inputId = externalId ?? autoId;
 
   const resolvedLabel = useUiLabel("createCollection");
-  const showLabel = useUiLabelVisibility("createCollection");
+  const showLabel = useUiLabelVisibility("createCollection") && !hideLabel;
   const resolvedSubmitLabel = useUiLabel("createCollectionSubmit");
   const showSubmitLabel = useUiLabelVisibility("createCollectionSubmit");
   const placeholderText = useUiLabel("collectionName");

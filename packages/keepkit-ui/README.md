@@ -2,7 +2,7 @@
 
 [日本語](#日本語) | [English](#english)
 
-Release: v0.28.25
+Release: v0.28.26
 
 ## 日本語
 
@@ -202,7 +202,7 @@ function RecoveryScreen() {
 
 `KeepUiProvider`、`KeepKitProvider`、`createKeepKit` の `icons` で、保存（`save`）、保存済み（`saved`）、解除（`remove`）、処理中（`loading`）、失敗（`error`）、コレクション（`collection`）、状態別バッジ（`status`）をまとめて指定できます。ボタンに指定したアイコンが優先され、指定のない状態は従来の表示に戻ります。保存済みトグルには解除操作のアイコンを優先します。アイコンは装飾用で、ラベルと読み上げ名は別に維持されます。
 
-標準パネルは `32rem` 以下で画面下端に表示されます。自分のDrawerやDialogを使う場合は [ホストパネルの例](#host-panel-example) のように `renderPanel` で `content` を一度だけ配置します。コレクション作成には `allowCreateCollection` を指定し、最初は閉じる場合は `allowCreateCollection="collapsed"` を使います。Escape・背景クリック・閉じる操作はすべて `requestClose()` に渡し、ホスト側で先にアンマウントしないでください。保存失敗時は開いたまま下書きを残します。ホストはフォーカスの制御と `triggerRef` への復帰を担当します。
+標準パネルは `32rem` 以下で画面下端に表示されます。自分のDrawerやDialogを使う場合は [ホストパネルの例](#host-panel-example) のように `renderPanel` で `content` を一度だけ配置します。コレクション作成には `allowCreateCollection` を指定し、最初は閉じる場合は `allowCreateCollection="collapsed"` を使います。開くと作成欄にフォーカスが移ります。Escape・背景クリック・閉じる操作はすべて `requestClose()` に渡し、ホスト側で先にアンマウントしないでください。保存失敗時は開いたまま下書きを残します。ホストはフォーカスの制御と `triggerRef` への復帰を担当します。
 
 自動保存を使い、ホスト側に「完了」を置く場合は `editorProps={{ showSaveButton: false }}` で通常の保存ボタンを非表示にできます。保存に失敗したときは再試行用の保存ボタンが表示されます。「完了」からは `requestClose()` を呼んで未保存の変更を確定してください。
 
@@ -540,7 +540,7 @@ When using autosave with a host-owned Done button, set `editorProps={{ showSaveB
 />
 ```
 
-Only a successful save from this trigger opens the shell automatically. `allowCreateCollection` adds a creation form beside the editor and selects the new collection; use `allowCreateCollection="collapsed"` to initially hide the form behind a disclosure. The host owns positioning, initial focus, trapping and restoration. Route Escape, outside dismissal and Done through `requestClose()` rather than unmounting immediately: it waits for pending edits and returns `false` on failure, leaving the draft and error visible.
+Only a successful save from this trigger opens the shell automatically. `allowCreateCollection` adds a creation form beside the editor and selects the new collection; use `allowCreateCollection="collapsed"` to initially hide the form behind a disclosure. Opening it focuses the input. The host owns positioning, initial focus, trapping and restoration. Route Escape, outside dismissal and Done through `requestClose()` rather than unmounting immediately: it waits for pending edits and returns `false` on failure, leaving the draft and error visible.
 
 #### Custom editor example
 
