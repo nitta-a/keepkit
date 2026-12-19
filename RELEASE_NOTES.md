@@ -1,5 +1,17 @@
 # Release notes
 
+## [0.28.27] - 2026-12-19
+
+### 日本語
+
+- 開発サーバーの脆弱性に対応するため、Vite を 8.3.8 に更新しました。
+- Next.js サンプルの間接依存である semver を 6.3.2 と 7.8.6 に更新し、バージョン範囲の解析時に発生する ReDoS に対応しました。
+
+### English
+
+- Update Vite to 8.3.8 to fix a development server vulnerability.
+- Update transitive semver dependencies in the Next.js examples to 6.3.2 and 7.8.6 to fix ReDoS in range parsing.
+
 ## [0.28.26] - 2026-11-30
 
 ### 日本語
