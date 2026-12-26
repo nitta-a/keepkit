@@ -2,7 +2,7 @@
 
 [日本語](#日本語) | [English](#english)
 
-Release: v0.28.27
+Release: v0.28.28
 
 ## 日本語
 

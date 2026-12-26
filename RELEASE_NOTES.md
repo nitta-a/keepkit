@@ -1,5 +1,17 @@
 # Release notes
 
+## [0.28.28] - 2026-12-26
+
+### 日本語
+
+- テスト用の間接依存 `parse5` を 8.1.1 に更新し、サービス拒否の脆弱性に対応しました。
+- エディターを閉じた後のフォーカス復帰テストが非同期処理を待つようにしました。
+
+### English
+
+- Update the test-only transitive dependency `parse5` to 8.1.1 to address a denial-of-service vulnerability.
+- Wait for asynchronous focus restoration in the editor test.
+
 ## [0.28.27] - 2026-12-19
 
 ### 日本語

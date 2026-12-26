@@ -461,7 +461,7 @@ test("failed Done retains the draft and dialog, then Escape retries and restores
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(saved.items()[0]?.note).toBe("Still here");
   expect(set).toHaveBeenCalledTimes(2);
-  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit saved item" }));
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit saved item" })));
 });
 
 test("controlled list selection also reaches custom item renderers", async () => {
